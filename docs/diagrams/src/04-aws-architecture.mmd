@@ -1,0 +1,27 @@
+flowchart TB
+  classDef user fill:#FFFFFF,stroke:#1B2A4A,stroke-width:2px,color:#1B2A4A
+  classDef aws fill:#FFF1E0,stroke:#FF8C1A,stroke-width:2px,color:#1B2A4A
+  classDef data fill:#E6F6F3,stroke:#0F9D8A,stroke-width:2px,color:#0B4F46
+  classDef off fill:#F1F2F5,stroke:#9AA7BD,stroke-width:1px,stroke-dasharray:5 4,color:#5B6577
+  classDef dev fill:#EAF1FB,stroke:#1B2A4A,stroke-width:1px,color:#1B2A4A
+  U["📱 <b>Browser</b> (phone / laptop) · HTML · CSS · bundled JS<br/><i>API unreachable? the same detector.js runs on-device</i>"]:::user
+  subgraph AWS["☁️  AWS Free Tier · ap-south-1 (Mumbai) · deployed with AWS SAM (infra/template.yaml)"]
+    APIGW["<b>Amazon API Gateway</b> · HTTP API<br/>HTTPS · throttle 10 rps / burst 20"]:::aws
+    L["<b>AWS Lambda</b> · Node.js 22 · arm64 · 256 MB<br/>one function for every route · rule-based detector"]:::aws
+    subgraph D[" "]
+      direction LR
+      S3[("<b>Amazon S3</b><br/>static frontend")]:::data
+      DDB[("<b>DynamoDB</b> on-demand<br/>reports + hashed IDs<br/>SSE · TTL 180 d")]:::data
+      CW["<b>CloudWatch Logs</b><br/>errors only · 7 days"]:::aws
+      BR["<b>Bedrock</b> Nova Lite<br/>/explain · flag OFF"]:::off
+    end
+    CF["<b>CloudFront + OAC</b> · in template<br/>waiting on account verification"]:::off
+  end
+  U ==>|"HTTPS · one origin"| APIGW
+  APIGW ==>|"GET / · /{proxy+}<br/>/analyze · /reports · /stats<br/>/lookup · /health"| L
+  L -->|"static files, 60 s cache"| S3
+  L -->|"Put · Query · ADD · GetItem"| DDB
+  L --> CW
+  L -.->|"optional"| BR
+  CF -.->|"future CDN"| S3
+  style D fill:#F5F7FB,stroke:#F5F7FB

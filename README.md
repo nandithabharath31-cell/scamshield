@@ -5,7 +5,7 @@
 Built for **Techfest IIT Bombay × AWS — Campus to Cloud (Round 1)** by Team SisOps.
 
 ## Live links
-- **App (HTTPS):** https://xdcqn1cta0.execute-api.ap-south-1.amazonaws.com/
+- **App (HTTPS):** https://5q8f69mp69.execute-api.ap-south-1.amazonaws.com/
 - **Demo video (2:50):** https://drive.google.com/file/d/1kMb-RXf3IlDOzoTEb53AA-IGCTHp_2rv/view?usp=sharing
 
 
